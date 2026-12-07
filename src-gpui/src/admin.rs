@@ -111,7 +111,9 @@ pub fn set_mode(
     // Keep the existing Startup Apps toggle; only its target follows the policy.
     crate::autostart::follow_admin(app, old_source.as_deref());
     if defer {
-        *DEFERRED.lock().unwrap() = Some(enabled);
+        *DEFERRED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(enabled);
     } else if restart {
         let prepared = match pending {
             Some(prepared) => prepared,
@@ -149,7 +151,10 @@ fn restart_args(app: &Host) -> Vec<String> {
 
 /// Applies a change `set_mode` deferred (onboarding finishes first).
 pub fn apply_mode(app: &Host) -> Result<(), String> {
-    let desired = DEFERRED.lock().unwrap().take();
+    let desired = DEFERRED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take();
     if let Some(enabled) = desired
         && (enabled
             || argus_service::admin::can_drop_elevation()

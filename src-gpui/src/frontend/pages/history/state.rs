@@ -1151,20 +1151,23 @@ impl HistoryState {
     }
 
     /// Shows the selection across the lanes; one too narrow widens to the
-    /// narrowest window around its middle.
+    /// narrowest window around its middle without shrinking past the edges.
     pub(super) fn zoom_selection(&mut self) {
-        let Some((mut a, mut b)) = self.selection else {
+        let Some((a, b)) = self.selection else {
             return;
         };
-        let narrowest = min_span(self.length());
-        if b - a < narrowest {
-            let middle = (a + b) / 2;
-            a = middle - narrowest / 2;
-            b = middle + narrowest / 2;
+        let length = self.length();
+        let narrowest = min_span(length);
+        let span = (b - a).clamp(narrowest, length);
+        let from = if b - a < span {
+            a.midpoint(b) - span / 2
+        } else {
+            a
         }
+        .clamp(self.extent.0, (self.extent.1 - span).max(self.extent.0));
         self.selection = None;
         self.mode = TableMode::Range;
-        self.set_window(a.max(self.extent.0), b.min(self.extent.1), SLOW);
+        self.set_window(from, from + span, SLOW);
     }
 
     // ---- Lanes ------------------------------------------------------------------
@@ -1637,5 +1640,28 @@ mod tests {
         let mut restored = HistoryState::default();
         restored.restore_lanes(&saved);
         assert_eq!(restored.lanes[0].reading, "disk");
+    }
+
+    #[test]
+    fn zoom_selection_near_edges_keeps_minimum_span() {
+        let mut state = HistoryState::default();
+        state.set_range(Range::Last(HOUR), NOW);
+        state.anchor(NOW);
+        let narrowest = super::min_span(state.length());
+
+        // Narrow selection touching the right edge shifts left instead of truncating.
+        state.selection = Some((NOW - 10 * SECOND, NOW));
+        state.zoom_selection();
+        assert_eq!(state.view, (NOW - narrowest, NOW));
+        assert_eq!(state.span(), narrowest);
+        assert!(state.selection.is_none());
+        assert_eq!(state.mode, TableMode::Range);
+
+        // Narrow selection touching the left edge shifts right instead of truncating.
+        let left = state.extent.0;
+        state.selection = Some((left, left + 10 * SECOND));
+        state.zoom_selection();
+        assert_eq!(state.view, (left, left + narrowest));
+        assert_eq!(state.span(), narrowest);
     }
 }

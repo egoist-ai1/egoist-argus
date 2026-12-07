@@ -67,7 +67,9 @@ pub fn queue(args: &[String]) -> bool {
         && created != 0
         && matches!(mode.as_str(), "show" | "probe")
     {
-        let mut pending = PENDING.lock().unwrap();
+        let mut pending = PENDING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if pending.len() < 8 {
             pending.push(Request {
                 id: id.clone(),
@@ -99,7 +101,11 @@ impl Completion {
 /// Called by the UI once it is ready, and on each explicit activation
 /// request. An expired parent cannot make a late UI steal focus.
 pub fn complete() -> Vec<Completion> {
-    let requests = std::mem::take(&mut *PENDING.lock().unwrap());
+    let requests = std::mem::take(
+        &mut *PENDING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner),
+    );
     requests
         .into_iter()
         .filter_map(|r| complete_one(r).ok())
@@ -272,7 +278,7 @@ pub fn activate(image: &std::path::Path, owner: &str, probe: bool) -> Result<()>
         let foreground = (!probe).then(|| foreground::listen(&id, &sd)).flatten();
         let parent = unsafe { GetCurrentProcess() };
         phase = "create interface process";
-        child = Some(launch::standard_spawn(
+        let spawned = launch::standard_spawn(
             image,
             &[
                 ARG.into(),
@@ -281,9 +287,11 @@ pub fn activate(image: &std::path::Path, owner: &str, probe: bool) -> Result<()>
                 launch::identity(parent)?.to_string(),
                 if probe { "probe" } else { "show" }.into(),
             ],
-        )?);
+        )?;
+        let child_handle = spawned.0;
+        child = Some(spawned);
         phase = "wait for interface ready";
-        match wait_for_ready(ready.0, child.as_ref().unwrap().0, Duration::from_secs(10))? {
+        match wait_for_ready(ready.0, child_handle, Duration::from_secs(10))? {
             ReadyWait::Ready => {}
             ReadyWait::TimedOut => return Err(TaskmgrError::UiTimeout),
             ReadyWait::ChildExited(code) => {
