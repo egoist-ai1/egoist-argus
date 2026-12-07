@@ -221,6 +221,9 @@
     "uninstall": {
       "title": "Désinstaller le service privilégié ?",
       "body": "Le Gestionnaire des tâches Windows est d’abord restauré, puis le service en arrière-plan est arrêté et supprimé. Les opérations sur les processus et services système sont ensuite limitées par les droits actuels. La désinstallation nécessite une autorisation d’administrateur.",
+      "bodyNative": "Le service en arrière-plan est arrêté et supprimé. Les opérations sur les processus et services système sont ensuite limitées par les droits actuels. La désinstallation nécessite une autorisation d’administrateur.",
+      "bodyOther": "Le service en arrière-plan est arrêté et supprimé. La configuration des accès au Gestionnaire des tâches effectuée par un autre programme reste inchangée. Les opérations sur les processus et services système sont ensuite limitées par les droits actuels. La désinstallation nécessite une autorisation d’administrateur.",
+      "bodyUnknown": "Si le Gestionnaire des tâches a été remplacé par Argus, le Gestionnaire des tâches Windows est d’abord restauré, puis le service en arrière-plan est arrêté et supprimé. Les opérations sur les processus et services système sont ensuite limitées par les droits actuels. La désinstallation nécessite une autorisation d’administrateur.",
       "confirm": "Désinstaller le service",
       "action": "Désinstaller"
     },
@@ -743,5 +746,13 @@
     "proportionalDigits": "Les chiffres de cette police n’ont pas tous la même largeur : les valeurs qui changent peuvent se décaler.",
     "notMonospaced": "Cette police n’est pas à chasse fixe : les caractères des chemins et des adresses ne s’alignent pas en colonnes.",
     "apply": "Appliquer"
+  },
+  "unread": {
+    "title": "Impossible de lire le fichier de paramètres",
+    "notice": "Cette session utilise les paramètres par défaut et n’enregistre pas les modifications ; l’historique, le raccourci clavier et la recherche de mises à jour sont suspendus. Fermez le programme qui utilise le fichier, puis redémarrez Argus pour retrouver vos paramètres."
+  },
+  "search": {
+    "placeholder": "Rechercher un paramètre",
+    "noMatch": "Aucun paramètre correspondant"
   }
 }

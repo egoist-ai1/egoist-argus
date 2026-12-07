@@ -84,7 +84,10 @@ export const STEP_RULES = [
   [/^src-gpui\/src\/(window_state|platform\/)/, ["window-maximized-restore", "window-restore"]],
   [/^src-gpui\/src\/frontend\/(backend|command_backend)\.rs$/, ["localization", "process-order-held", "nav-icons"]],
   [/^src-gpui\/src\/frontend\/backend\.rs$/, ["empty-list-navigation"]],
-  [/^src-gpui\/src\/frontend\/pages\.rs$|^src-gpui\/src\/frontend\/tables\/filters\.rs$/, ["reveal-filtered-service"]],
+  [/^src-gpui\/src\/frontend\/(pages|layout)\.rs$|^src-gpui\/src\/frontend\/tables\/filters\.rs$/, ["reveal-filtered-service"]],
+  // The startup page's failure notices: the reason chosen in the backend and
+  // its wording.
+  [/^src-gpui\/src\/frontend\/backend\.rs$|^locales\/[^/]+\/startup\.json$/, ["startup-tasks", "delete-entries"]],
   [/^crates\/argus-view-logic\/src\/model\/core_grid\.rs$/, ["cpu-cores"]],
   [/^crates\/argus-view-logic\/src\/model\/process_tree\.rs$/, ["process-tree"]],
   [/^crates\/argus-view-logic\/src\/model\/user_groups\.rs$/, ["process-users"]],
@@ -96,6 +99,7 @@ export const STEP_RULES = [
   [/^crates\/argus-view-logic\/src\/(model|prefs|catalog|regional)\.rs$|^src-gpui\/src\/(catalog|regional)\.rs$/, ["localization"]],
   [/^locales\//, ["localization"]],
   [/^vendor\/gpui-pre-windows\/src\/(device_fallback|adapter_selection|directx_devices)\.rs$/, ["renderer-fallback", "hardware-acceleration"]],
+  [/^vendor\/gpui-pre-windows\/src\/(frame_clock|vsync)\.rs$/, ["compositor-clock-fallback"]],
   [/^vendor\/gpui-pre[\w-]*\/src\//, ["table-rows", "localization", "scale-scroll", "touch-input"]],
 ];
 

@@ -123,6 +123,7 @@ pub(crate) struct DirectXRenderer {
     scroll_seen: std::collections::HashMap<usize, (ScrollRegion, u64)>,
     scroll_seq: u64,
     scroll_blocks_charts: bool,
+    scroll_blocks_until: Option<std::time::Instant>,
 }
 
 /// The objects of a replaced device that still works, released in this
@@ -152,6 +153,8 @@ struct DirectXResources {
     prefix: Option<ID3D11Texture2D>,
     prefix_view: Option<ID3D11ShaderResourceView>,
     compose_prefix: bool,
+    /// The window pixel the render target's first pixel stands for.
+    target_origin: [i32; 2],
     prefix_key: Option<(u64, ChartBoundary, bool)>,
     /// Changes only when pixels are written to the prefix texture.
     prefix_generation: u64,
@@ -346,6 +349,7 @@ impl DirectXRenderer {
             scroll_seen: Default::default(),
             scroll_seq: 0,
             scroll_blocks_charts: false,
+            scroll_blocks_until: None,
         })
     }
 
@@ -407,6 +411,8 @@ impl DirectXRenderer {
         }
         self.width = width;
         self.height = height;
+        self.scroll_blocks_charts = false;
+        self.scroll_blocks_until = None;
 
         // Clear the render target before resizing
         let devices = self.devices.as_ref().context("devices missing")?;
@@ -682,6 +688,7 @@ impl DirectXResources {
             prefix: None,
             prefix_view: None,
             compose_prefix: false,
+            target_origin: [0; 2],
             prefix_key: None,
             prefix_generation: 0,
             backdrop_damage: None,
@@ -1003,6 +1010,10 @@ struct GlobalParams {
     depth_scale: f32,
     compose_prefix: u32,
     linear_area_filter: u32,
+    /// Added to target rows where a coverage image's ink dithers by window
+    /// row (the shaders read only `y`; the pair fits the last 16 bytes).
+    target_origin: [i32; 2],
+    _padding: [u32; 2],
 }
 
 #[derive(Clone, Copy, Debug, Default)]

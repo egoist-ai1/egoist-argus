@@ -221,6 +221,9 @@
     "uninstall": {
       "title": "Privilegierten Dienst deinstallieren?",
       "body": "Zuerst wird der Windows-Task-Manager wiederhergestellt, dann wird der Hintergrunddienst beendet und entfernt. Aktionen für Systemprozesse und Dienste unterliegen danach wieder den aktuellen Berechtigungen. Die Deinstallation erfordert eine Administratorfreigabe.",
+      "bodyNative": "Der Hintergrunddienst wird beendet und entfernt. Aktionen für Systemprozesse und Dienste unterliegen danach wieder den aktuellen Berechtigungen. Die Deinstallation erfordert eine Administratorfreigabe.",
+      "bodyOther": "Der Hintergrunddienst wird beendet und entfernt. Die Einrichtung der Task-Manager-Aufrufe durch ein anderes Programm bleibt unverändert. Aktionen für Systemprozesse und Dienste unterliegen danach wieder den aktuellen Berechtigungen. Die Deinstallation erfordert eine Administratorfreigabe.",
+      "bodyUnknown": "Ist der Task-Manager durch Argus ersetzt, wird zuerst der Windows-Task-Manager wiederhergestellt, dann wird der Hintergrunddienst beendet und entfernt. Aktionen für Systemprozesse und Dienste unterliegen danach wieder den aktuellen Berechtigungen. Die Deinstallation erfordert eine Administratorfreigabe.",
       "confirm": "Dienst deinstallieren",
       "action": "Deinstallieren"
     },
@@ -736,5 +739,13 @@
     "proportionalDigits": "Die Ziffern dieser Schriftart sind unterschiedlich breit, daher können sich wechselnde Werte seitlich verschieben.",
     "notMonospaced": "Diese Schriftart ist proportional, daher stehen die Zeichen von Pfaden und Adressen nicht spaltenweise untereinander.",
     "apply": "Übernehmen"
+  },
+  "unread": {
+    "title": "Einstellungsdatei konnte nicht gelesen werden",
+    "notice": "Diese Sitzung verwendet die Standardeinstellungen und speichert keine Änderungen; Verlauf, Tastenkombination und Updatesuche sind angehalten. Schließen Sie das Programm, das die Datei verwendet, und starten Sie Argus neu, um Ihre Einstellungen wiederherzustellen."
+  },
+  "search": {
+    "placeholder": "Einstellungen suchen",
+    "noMatch": "Keine passenden Einstellungen"
   }
 }
