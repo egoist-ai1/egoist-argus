@@ -1627,6 +1627,8 @@ pub(crate) struct Geometry {
     classic_buttons: Option<(HWND, HWND)>,
     /// The native Windows 11 layout, also used by the test stand-in.
     pub windows11: bool,
+    /// Whether this taskbar belongs to the primary display.
+    pub primary: bool,
     /// The taskbar's buttons are centred (Windows 11).
     pub centred: bool,
     /// The widgets button shows (Windows 11, the primary display's
@@ -1658,7 +1660,9 @@ impl Geometry {
                 .and_then(rect_of)
                 .filter(|rect| rect[axis] >= bar[axis] && rect[axis] < bar[axis + 2])
         };
-        let tray = child(w!("TrayNotifyWnd")).filter(|tray| tray[axis] > bar[axis]);
+        let tray = child(w!("TrayNotifyWnd"))
+            .or_else(|| (!primary).then(|| child(w!("ClockButton"))).flatten())
+            .filter(|tray| tray[axis] > bar[axis]);
         let on_windows11 = !stand_in && windows11();
         let native_content = on_windows11
             && unsafe {
@@ -1683,6 +1687,7 @@ impl Geometry {
             tray,
             classic_buttons,
             windows11: shell || stand_in,
+            primary,
             centred: stand_in || (shell && shell_centred),
             widgets: shell && primary && shell_widgets,
             start: child(w!("Start")),
@@ -1747,11 +1752,20 @@ pub(crate) fn rooms(geometry: &Geometry, place: TaskbarPlace) -> Vec<Room> {
     let length = geometry.bar[axis + 2] - from;
     let gap = px(4.);
     // Where the room by the tray ends: a gap before it, or, on another
-    // display's taskbar, before the clock (with a few icons beside it along
-    // a horizontal taskbar, its two lines and the desktop button down a
-    // vertical one).
+    // display's taskbar, before the clock. Windows 11 secondary taskbars carry
+    // only the clock and date (no tray icons), so a compact reservation avoids
+    // leaving a wide gap beside the clock.
     let tray = geometry.tray.map_or_else(
-        || length - if vertical { px(72.) } else { px(160.) },
+        || {
+            let reserve = if vertical {
+                px(72.)
+            } else if geometry.windows11 && !geometry.primary {
+                px(96.)
+            } else {
+                px(160.)
+            };
+            length - reserve
+        },
         |tray| tray[axis] - from - gap,
     );
     // The widgets button: the weather beside it along a horizontal
@@ -2008,6 +2022,7 @@ mod tests {
             tray: Some([2047, 1392, 2560, 1440]),
             classic_buttons: None,
             windows11: true,
+            primary: true,
             centred: true,
             widgets: false,
             start: None,
@@ -2174,6 +2189,7 @@ mod tests {
             tray: None,
             start: None,
             widgets: false,
+            primary: false,
             scale: 1.5,
             ..right
         };
@@ -2184,6 +2200,34 @@ mod tests {
                 end: 1440 - 108,
                 at_end: true
             }
+        );
+    }
+
+    #[test]
+    fn secondary_windows11_taskbar_leaves_compact_clock_room() {
+        let secondary = Geometry {
+            bar: [2560, 1392, 4000, 1440],
+            tray: None,
+            start: None,
+            widgets: false,
+            primary: false,
+            scale: 1.5,
+            ..geometry()
+        };
+        // 96 logical px * 1.5 = 144 physical px reserved for the clock/date block.
+        assert_eq!(
+            place(&secondary, 300, TaskbarPlace::Tray),
+            Some(1440 - 144 - 300)
+        );
+        // Classic (Windows 10) secondary taskbar keeps the wider 160 logical px reserve.
+        let classic = Geometry {
+            windows11: false,
+            centred: false,
+            ..secondary
+        };
+        assert_eq!(
+            place(&classic, 300, TaskbarPlace::Tray),
+            Some(1440 - 240 - 300)
         );
     }
 }
