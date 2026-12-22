@@ -4,6 +4,10 @@
 
 # Argus
 
+**[Egoist releases](https://github.com/egoist-ai1/egoist-argus/releases)** · [AGPL-3.0-or-later](../LICENSE) · [Third-party notices](../THIRD-PARTY-NOTICES.txt)
+
+Egoist independently maintains this modified version of [Ray-lea/Argus](https://github.com/Ray-lea/Argus). On December 7, 2026, Egoist revised the Russian translation, history zoom, taskbar placement and service error handling. On December 22, Egoist fixed section selection after search and nightly checks. The website, download buttons and signing policy below belong to the upstream project.
+
 **A fast, modern, information-rich Windows task manager**
 
 [简体中文](../README.md) · [繁體中文](README.zh-TW.md) · **English** · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · [Русский](README.ru.md)

@@ -4,6 +4,10 @@
 
 # Argus
 
+**[Русская сборка Egoist](readme/README.ru.md)** · [Скачать выпуск Egoist](https://github.com/egoist-ai1/egoist-argus/releases) · [AGPL-3.0-or-later](LICENSE)
+
+这是 Egoist 独立维护的 [Ray-lea/Argus](https://github.com/Ray-lea/Argus) 修改版。2026 年 12 月 7 日修订了俄语翻译、历史图表缩放、任务栏定位和服务同步，12 月 22 日修复了搜索后的分组定位与夜间检查。下方的官网、下载和签名说明属于原项目。
+
 **快速、现代、信息丰富的 Windows 任务管理器**
 
 **简体中文** · [繁體中文](readme/README.zh-TW.md) · [English](readme/README.en.md) · [Español](readme/README.es.md) · [Deutsch](readme/README.de.md) · [日本語](readme/README.ja.md) · [한국어](readme/README.ko.md) · [Français](readme/README.fr.md) · [Русский](readme/README.ru.md)

@@ -4,6 +4,10 @@
 
 # Argus
 
+**[Скачать сборку Egoist](https://github.com/egoist-ai1/egoist-argus/releases)** · [AGPL-3.0-or-later](../LICENSE) · [Лицензии компонентов](../THIRD-PARTY-NOTICES.txt)
+
+Это независимая версия [Ray-lea/Argus](https://github.com/Ray-lea/Argus). 7 декабря 2026 года Egoist доработал русский перевод, масштабирование истории, положение виджета и обработку ошибок службы. 22 декабря исправил выделение раздела после поиска и ночные проверки. Сайт, кнопки загрузки и условия подписи ниже относятся к исходному проекту.
+
 **Быстрый, современный и информативный диспетчер задач для Windows**
 
 [简体中文](../README.md) · [繁體中文](README.zh-TW.md) · [English](README.en.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Français](README.fr.md) · **Русский**
