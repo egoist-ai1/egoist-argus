@@ -129,7 +129,10 @@ impl SectionRail {
         self.current = 0;
         self.current_key = None;
         self.target = None;
-        self.picked = false;
+        // The scroll handle still describes the old search results until
+        // layout. Keep the first section selected until the user scrolls,
+        // just like a jump to it, even when no animation follows the reset.
+        self.picked = true;
         self.jump_wait = false;
         self.glide = None;
     }

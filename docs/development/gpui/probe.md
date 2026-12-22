@@ -62,6 +62,8 @@
 
 `backdrop-fallback.json` 自带 `ARGUS_TEST_BACKDROP_BUILD=22000`，开发构建的隔离测试也可自行设置这一变量。变量仅对同时带有 `--test` 和独立测试标识的开发实例生效，保留原有合成渲染路径；`inspectLayout` 输出 `systemBackdrop` 与 `backgroundAlpha`。
 
+`desk-detail.json` 与 `taskbar-detail.json` 自带 `ARGUS_TEST_SYSTEM_ANIMATIONS=1`。独立测试标识的开发实例可用 `1` 或 `0` 模拟开启或关闭动画效果，Windows 设置不变。
+
 `pnpm test:hold` 在 `vendor/` 下短暂写入一个不参与构建的标记文件。
 
 README 的预览图为 1600×1000 像素的无损 PNG。隔离实例使用 125% 界面缩放直接绘制文字和图标，按捕获边框校准客户区尺寸，导出过程保留原生像素。预览展示名称、PID、CPU、内存、磁盘读写、网络和 GPU 列，并检查各列在硬件详情面板旁完整显示，无需横向滚动。

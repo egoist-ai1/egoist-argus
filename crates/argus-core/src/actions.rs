@@ -670,16 +670,41 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "owned subprocess fixture, called by the suspension test"]
+    fn suspension_child() {
+        // A synchronous pipe read can keep a thread in an I/O wait instead
+        // of a suspended wait. Sleep lets Windows suspend every thread.
+        eprintln!("ready");
+        std::thread::sleep(std::time::Duration::from_secs(30));
+    }
+
+    #[test]
     fn a_resume_undoes_one_suspend_and_keeps_the_programs_own() {
+        use std::io::{BufRead, BufReader};
         use std::os::windows::process::CommandExt;
-        let child = KillOnDrop(
-            std::process::Command::new("ping")
-                .args(["-n", "30", "127.0.0.1"])
-                .stdout(std::process::Stdio::null())
+        use std::process::{Command, Stdio};
+        // Suspending a process during startup races the creation of new
+        // threads. Wait for the test harness to start the fixture first.
+        let mut child = KillOnDrop(
+            Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "actions::tests::suspension_child",
+                    "--ignored",
+                    "--nocapture",
+                ])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::piped())
                 .creation_flags(windows::Win32::System::Threading::CREATE_NO_WINDOW.0)
                 .spawn()
                 .unwrap(),
         );
+        let mut ready = String::new();
+        BufReader::new(child.0.stderr.take().unwrap())
+            .read_line(&mut ready)
+            .unwrap();
+        assert_eq!(ready.trim(), "ready");
         let pid = child.0.id();
         let created = crate::process::list_lineage()
             .into_iter()
@@ -740,9 +765,10 @@ mod tests {
                     .collect()
             })
             .unwrap();
-        if threads.len() < 2 {
-            return; // Nothing would be left running to tell the cases apart.
-        }
+        assert!(
+            threads.len() >= 2,
+            "expected the harness and fixture threads"
+        );
         use windows::Win32::System::Threading::{OpenThread, SuspendThread, THREAD_SUSPEND_RESUME};
         let own = super::OwnedHandle(
             unsafe { OpenThread(THREAD_SUSPEND_RESUME, false, threads[0]) }.unwrap(),
